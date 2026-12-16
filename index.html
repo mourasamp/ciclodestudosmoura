@@ -17,12 +17,13 @@
 <style>
   * { box-sizing: border-box; }
   :root{
-    --bg:#ffffff; --card:#ffffff; --ink:#17201a; --muted:#66736a; --line:#e4eae5;
-    --accent:#16a34a; --accent-dark:#15803d; --soft:#e8f6ec; --soft2:#f4faf5;
+    --bg:#ffffff; --card:#ffffff; --ink:#14211a; --muted:#54655a; --line:#d7e4da;
+    --accent:#16a34a; --accent-dark:#146c2e; --soft:#dcf2e2; --soft2:#eef8f0;
+    --grad-a:#1db954; --grad-b:#0e7a3d; --shadow:rgba(22,163,74,.28);
     --danger:#c2410c; --radius:16px;
   }
-  html[data-theme="azul"]{ --accent:#2563eb; --accent-dark:#1d4ed8; --soft:#e8effd; --soft2:#f4f8fe; --line:#e2e9f4; --ink:#16202e; --muted:#64748b; }
-  html[data-theme="roxo"]{ --accent:#7c3aed; --accent-dark:#6d28d9; --soft:#f0eafd; --soft2:#f8f5fe; --line:#e9e2f5; --ink:#211a2e; --muted:#6f6780; }
+  html[data-theme="azul"]{ --accent:#2563eb; --accent-dark:#1a4fc4; --soft:#dbe7fd; --soft2:#eef4fe; --line:#d3e0f2; --ink:#14202f; --muted:#52657c; --grad-a:#3b82f6; --grad-b:#1d4ed8; --shadow:rgba(37,99,235,.28); }
+  html[data-theme="roxo"]{ --accent:#7c3aed; --accent-dark:#5f21c4; --soft:#e7dcfc; --soft2:#f3eefe; --line:#ded1f5; --ink:#1f1830; --muted:#5f5478; --grad-a:#9333ea; --grad-b:#6d28d9; --shadow:rgba(124,58,237,.28); }
   html{ background:var(--bg); }
   body{
     margin:0; background:var(--bg); color:var(--ink);
@@ -33,7 +34,59 @@
   button, input, select{ font:inherit; color:inherit; }
   button{ cursor:pointer; min-height:44px; }
   input, select{ min-height:44px; }
-  .wrap{ max-width:880px; margin:0 auto; padding:14px 16px 40px; }
+  .wrap{ max-width:880px; margin:0 auto; padding:16px 16px 40px; }
+
+  /* Cabeçalho */
+  .app-header{
+    position:relative; overflow:hidden; border-radius:22px; color:#fff;
+    background:linear-gradient(125deg, var(--grad-a) 0%, var(--accent) 45%, var(--grad-b) 100%);
+    padding:22px 22px 24px; margin-bottom:14px;
+    box-shadow:0 12px 28px var(--shadow);
+    display:flex; align-items:center; gap:18px;
+  }
+  .app-header::before, .app-header::after{
+    content:""; position:absolute; border-radius:50%; border:2px solid rgba(255,255,255,.22);
+    pointer-events:none;
+  }
+  .app-header::before{ width:210px; height:210px; right:-70px; top:-110px; }
+  .app-header::after{ width:130px; height:130px; right:36px; bottom:-86px; border-color:rgba(255,255,255,.16); }
+  .app-icon{
+    position:relative; z-index:1; flex:0 0 auto; width:68px; height:68px;
+    border-radius:18px; object-fit:cover; background:#fff;
+    border:3px solid rgba(255,255,255,.85);
+    box-shadow:0 8px 20px rgba(0,0,0,.22);
+  }
+  .header-text{ position:relative; z-index:1; min-width:0; }
+  .header-text h1{
+    margin:0; font-size:30px; line-height:1.12; font-weight:800; letter-spacing:-.02em;
+  }
+  .header-text p{ margin:6px 0 0; font-size:15px; line-height:1.45; color:rgba(255,255,255,.92); }
+  @media (max-width:480px){
+    .app-header{ padding:18px; gap:14px; border-radius:20px; }
+    .app-icon{ width:58px; height:58px; border-radius:15px; }
+    .header-text h1{ font-size:25px; }
+    .header-text p{ font-size:14px; }
+  }
+
+  /* Cartões de resumo */
+  .summary{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:6px;
+  }
+  @media (min-width:720px){ .summary{ grid-template-columns:repeat(4,1fr); } }
+  .sum-card{
+    background:linear-gradient(160deg, var(--soft2), #fff 70%);
+    border:1px solid var(--line); border-radius:18px; padding:14px 14px 13px;
+    box-shadow:0 2px 8px rgba(20,40,25,.05);
+  }
+  .sum-top{ display:flex; align-items:center; gap:9px; margin-bottom:8px; }
+  .sum-ico{
+    flex:0 0 auto; width:34px; height:34px; border-radius:11px;
+    background:var(--soft); color:var(--accent-dark);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sum-label{ font-size:12.5px; font-weight:700; color:var(--accent-dark); line-height:1.25; }
+  .sum-value{ font-size:25px; font-weight:800; letter-spacing:-.02em; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .sum-sub{ color:var(--muted); font-size:12.5px; margin-top:3px; line-height:1.35; }
 
   /* Abas */
   .tabs{
@@ -45,7 +98,10 @@
     border:1px solid transparent; background:transparent; border-radius:12px;
     font-weight:600; font-size:15px; color:var(--muted); padding:10px 4px;
   }
-  .tab[aria-selected="true"]{ background:var(--soft); color:var(--accent-dark); border-color:var(--line); }
+  .tab[aria-selected="true"]{
+    background:linear-gradient(135deg, var(--grad-a), var(--grad-b)); color:#fff;
+    border-color:transparent; box-shadow:0 5px 14px var(--shadow);
+  }
   .panel{ display:none; padding-top:18px; }
   .panel.active{ display:block; }
   h2{ font-size:20px; margin:0 0 6px; letter-spacing:-.01em; }
@@ -53,8 +109,9 @@
   .sub{ color:var(--muted); font-size:14px; line-height:1.5; margin:0 0 16px; }
   .card{
     background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    padding:18px; margin-bottom:16px; box-shadow:0 1px 3px rgba(20,40,25,.04);
+    padding:18px; margin-bottom:16px; box-shadow:0 3px 12px rgba(20,40,25,.06);
   }
+  .card h3{ color:var(--ink); }
 
   /* Botões */
   .btn{
@@ -62,26 +119,54 @@
     padding:10px 16px; font-weight:600; font-size:15px;
   }
   .btn:active{ transform:scale(.98); }
-  .btn-primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--grad-a), var(--grad-b));
+    border-color:transparent; color:#fff; box-shadow:0 6px 16px var(--shadow);
+  }
   .btn-primary:active{ background:var(--accent-dark); }
-  .btn-soft{ background:var(--soft); border-color:transparent; color:var(--accent-dark); }
+  .btn-soft{ background:var(--soft); border-color:var(--line); color:var(--accent-dark); font-weight:700; }
   .btn-danger{ color:var(--danger); }
   .btn:disabled{ opacity:.45; cursor:default; }
   .btn-row{ display:flex; flex-wrap:wrap; gap:10px; }
   .btn-row .btn{ flex:1 1 auto; }
 
   /* Estado vazio */
-  .empty{ text-align:center; padding:38px 22px; }
-  .empty .ring-ico{
-    width:76px; height:76px; margin:0 auto 16px; border-radius:50%;
-    background:var(--soft); display:flex; align-items:center; justify-content:center;
+  .empty{
+    text-align:center; padding:34px 22px 30px;
+    background:linear-gradient(165deg, var(--soft) 0%, var(--soft2) 46%, #fff 100%);
   }
-  .empty h2{ margin-bottom:8px; }
-  .empty p{ color:var(--muted); line-height:1.55; margin:0 auto 20px; max-width:420px; font-size:15px; }
+  .empty .ring-ico{
+    width:82px; height:82px; margin:0 auto 16px; border-radius:50%;
+    background:#fff; border:2px solid var(--soft);
+    box-shadow:0 8px 20px var(--shadow);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .empty h2{ margin-bottom:8px; font-size:24px; }
+  .empty p{ color:var(--muted); line-height:1.55; margin:0 auto 20px; max-width:440px; font-size:15px; }
+  .empty .btn-primary{ min-height:52px; padding:13px 24px; font-size:16px; border-radius:14px; }
+  .steps{
+    list-style:none; margin:26px auto 4px; padding:0; max-width:540px;
+    display:grid; grid-template-columns:1fr; gap:10px; text-align:left;
+  }
+  @media (min-width:720px){ .steps{ grid-template-columns:repeat(3,1fr); } }
+  .steps li{
+    display:flex; gap:12px; align-items:flex-start; background:rgba(255,255,255,.88);
+    border:1px solid var(--line); border-radius:14px; padding:13px 14px;
+  }
+  @media (min-width:720px){ .steps li{ flex-direction:column; } }
+  .step-num{
+    flex:0 0 auto; width:30px; height:30px; border-radius:50%; color:#fff;
+    background:linear-gradient(135deg, var(--grad-a), var(--grad-b));
+    font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 10px var(--shadow);
+  }
+  .steps b{ display:block; font-size:14.5px; margin-bottom:2px; }
+  .steps li span span{ color:var(--muted); font-size:13px; line-height:1.45; }
+  .steps .step-num{ color:#fff; }
 
   /* Cronômetro */
   .timer-card{ text-align:center; }
-  .now-label{ color:var(--muted); font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; margin:0 0 4px; }
+  .now-label{ color:var(--accent-dark); font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; margin:0 0 4px; }
   .now-name{ font-size:26px; font-weight:700; letter-spacing:-.02em; margin:0 0 2px; overflow-wrap:anywhere; }
   .now-meta{ color:var(--muted); font-size:14px; margin:0 0 14px; }
   .ring-wrap{ position:relative; width:220px; height:220px; margin:0 auto 8px; }
@@ -110,11 +195,12 @@
 
   /* Progresso e estatísticas */
   .progress-track{ height:12px; border-radius:99px; background:var(--soft); overflow:hidden; }
-  .progress-fill{ height:100%; background:var(--accent); border-radius:99px; width:0; transition:width .3s linear; }
+  .progress-fill{ height:100%; background:linear-gradient(90deg, var(--grad-a), var(--grad-b)); border-radius:99px; width:0; transition:width .3s linear; }
   .progress-text{ display:flex; justify-content:space-between; gap:12px; font-size:14px; margin-top:10px; font-variant-numeric:tabular-nums; }
   .progress-text b{ color:var(--accent-dark); }
   .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
-  .stat{ border:1px solid var(--line); border-radius:var(--radius); padding:14px 10px; text-align:center; background:#fff; }
+  .stat{ border:1px solid var(--line); border-radius:var(--radius); padding:14px 10px; text-align:center; background:linear-gradient(160deg, var(--soft2), #fff 75%); }
+  .stat .v{ color:var(--accent-dark); }
   .stat .v{ font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.15; }
   .stat .l{ color:var(--muted); font-size:12px; font-weight:600; margin-top:3px; line-height:1.3; }
 
@@ -124,7 +210,7 @@
     display:flex; align-items:center; gap:12px; padding:13px 12px;
     border:1px solid var(--line); border-radius:14px; margin-bottom:9px; background:#fff;
   }
-  .queue li.current{ background:var(--soft2); border-color:var(--accent); }
+  .queue li.current{ background:var(--soft2); border:2px solid var(--accent); box-shadow:0 4px 14px var(--shadow); }
   .queue li.done{ opacity:.62; }
   .q-num{
     flex:0 0 auto; width:32px; height:32px; border-radius:50%;
@@ -141,7 +227,11 @@
   }
 
   /* Método / histórico */
+  .method{ background:linear-gradient(160deg, var(--soft2), #fff 65%); }
   .method ul{ margin:0; padding-left:20px; line-height:1.65; font-size:15px; }
+  .method li{ margin-bottom:7px; }
+  .method li:last-child{ margin-bottom:0; }
+  .method li::marker{ color:var(--accent); font-weight:800; }
   .history{ list-style:none; margin:0; padding:0; }
   .history li{
     display:flex; justify-content:space-between; gap:14px; padding:12px 2px;
@@ -245,6 +335,17 @@
 </head>
 <body>
 <div class="wrap">
+  <header class="app-header">
+    <img class="app-icon" src="assets/icon-192.png" alt="Ícone do Ciclo de Estudos" width="68" height="68"
+      onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%2316a34a%22/%3E%3Cpath d=%22M71 30 A28 28 0 1 0 78 58%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22/%3E%3Cpolygon points=%2284,14 88,40 62,34%22 fill=%22%23ffffff%22/%3E%3C/svg%3E';" />
+    <div class="header-text">
+      <h1>Ciclo de Estudos</h1>
+      <p>Seu ciclo, seu ritmo — um bloco de cada vez.</p>
+    </div>
+  </header>
+
+  <div class="summary" id="summary" aria-label="Resumo do progresso"></div>
+
   <nav class="tabs" role="tablist" aria-label="Seções">
     <button class="tab" role="tab" data-tab="ciclo" aria-selected="true">Ciclo</button>
     <button class="tab" role="tab" data-tab="montagem" aria-selected="false">Montagem</button>
@@ -512,6 +613,49 @@
     toast(auto ? "Carga atingida. Próxima matéria: " + next.name : "Bloco concluído. Próxima matéria: " + next.name);
   }
 
+  /* ---------- resumo do progresso ---------- */
+  function summaryData(){
+    var sec = 0, q = 0, c = 0;
+    Object.keys(state.totals).forEach(function(id){
+      sec += state.totals[id].sec; q += state.totals[id].q; c += state.totals[id].c;
+    });
+    var cur = state.subjects.length ? ensureCurrent() : null;
+    state.subjects.forEach(function(s){
+      var e = entry(s.id);
+      if(!e.done){ q += e.q; c += e.c; }
+    });
+    if(cur && !entry(cur.id).done) sec += Math.min(effectiveSec(), cur.minutes*60);
+    return { sec:sec, q:q, c:c, pct: q ? Math.round(c/q*100) : 0 };
+  }
+  function sumIcon(paths){
+    return '<span class="sum-ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg></span>';
+  }
+  function renderSummary(){
+    var d = summaryData();
+    var horas = d.sec < 1 ? "0h" : fmtHoras(d.sec);
+    document.getElementById("summary").innerHTML =
+      '<div class="sum-card"><div class="sum-top">' +
+        sumIcon('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>') +
+        '<span class="sum-label">Volta atual</span></div>' +
+        '<div class="sum-value">' + state.roundNumber + 'ª</div>' +
+        '<div class="sum-sub">' + state.roundsCompleted + (state.roundsCompleted === 1 ? " volta concluída" : " voltas concluídas") + '</div></div>' +
+      '<div class="sum-card"><div class="sum-top">' +
+        sumIcon('<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>') +
+        '<span class="sum-label">Horas estudadas</span></div>' +
+        '<div class="sum-value" id="sum-horas">' + horas + '</div>' +
+        '<div class="sum-sub">tempo total no ciclo</div></div>' +
+      '<div class="sum-card"><div class="sum-top">' +
+        sumIcon('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1 1 2-2M4 11l1 1 2-2M4 17l1 1 2-2"/>') +
+        '<span class="sum-label">Questões feitas</span></div>' +
+        '<div class="sum-value">' + d.q + '</div>' +
+        '<div class="sum-sub">' + d.c + (d.c === 1 ? " acerto registrado" : " acertos registrados") + '</div></div>' +
+      '<div class="sum-card"><div class="sum-top">' +
+        sumIcon('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>') +
+        '<span class="sum-label">Acertos</span></div>' +
+        '<div class="sum-value">' + d.pct + '%</div>' +
+        '<div class="sum-sub">' + (d.q ? d.c + " de " + d.q + " questões" : "sem questões ainda") + '</div></div>';
+  }
+
   /* ---------- render: Ciclo ---------- */
   var CIRC = 2 * Math.PI * 84;
   function emptyHTML(){
@@ -520,6 +664,11 @@
       '<h2>Monte o seu ciclo</h2>' +
       '<p>Adicione as matérias e a carga de cada uma. Depois é só seguir a fila de blocos, um de cada vez, no seu ritmo.</p>' +
       '<button class="btn btn-primary" data-action="goto" data-tab="montagem">Adicionar a primeira matéria</button>' +
+      '<ol class="steps">' +
+        '<li><span class="step-num" aria-hidden="true">1</span><span><b>Adicione as matérias</b><span>Monte a fila com tudo que você estuda.</span></span></li>' +
+        '<li><span class="step-num" aria-hidden="true">2</span><span><b>Defina a carga de cada uma</b><span>De 15min a 2h por bloco, pelo peso na prova.</span></span></li>' +
+        '<li><span class="step-num" aria-hidden="true">3</span><span><b>Siga a fila com o cronômetro</b><span>Um bloco de cada vez, sem escolher a matéria do dia.</span></span></li>' +
+      '</ol>' +
       '</div>' + methodHTML();
   }
   function methodHTML(){
@@ -538,7 +687,6 @@
     var pct = cur.minutes ? eff/(cur.minutes*60) : 0;
     var studied = roundStudiedSec(), planned = plannedSec();
     var rpct = planned ? Math.min(100, studied/planned*100) : 0;
-    var rq = roundQuestions();
     var running = state.timer.running;
     var started = eff > 0.5;
     var e = entry(cur.id);
@@ -569,12 +717,6 @@
       : '<p class="muted">Nenhuma volta registrada ainda. Ao concluir todos os blocos ou finalizar o ciclo, a volta aparece aqui.</p>';
 
     el.innerHTML =
-      '<div class="stats">' +
-        '<div class="stat"><div class="v">' + state.roundNumber + 'ª</div><div class="l">Volta atual</div></div>' +
-        '<div class="stat"><div class="v">' + state.roundsCompleted + '</div><div class="l">Voltas concluídas</div></div>' +
-        '<div class="stat"><div class="v">' + (rq.q ? rq.c + "/" + rq.q : "0") + '</div><div class="l">Questões na volta</div></div>' +
-      '</div>' +
-
       '<div class="card timer-card">' +
         '<p class="now-label">Matéria atual</p>' +
         '<p class="now-name">' + esc(cur.name) + '</p>' +
@@ -758,6 +900,9 @@
 
   function renderAll(){
     document.documentElement.setAttribute("data-theme", state.theme);
+    var tc = document.querySelector('meta[name="theme-color"]');
+    if(tc){ for(var i=0;i<THEMES.length;i++) if(THEMES[i].id === state.theme) tc.setAttribute("content", THEMES[i].cor); }
+    renderSummary();
     renderCiclo(); renderMontagem(); renderGraficos(); renderPersonalizar();
   }
 
@@ -907,6 +1052,7 @@
     e.c = Math.max(0, parseInt(cEl.value,10)||0);
     if(e.c > e.q && ev.target.id === "q-acertos"){ e.c = e.q; cEl.value = e.q || ""; }
     save();
+    renderSummary();
   });
 
   document.getElementById("import-file").addEventListener("change", function(){
@@ -954,6 +1100,8 @@
     if(fill) fill.style.width = (planned ? Math.min(100, studied/planned*100) : 0).toFixed(1) + "%";
     var st = document.getElementById("round-studied");
     if(st) st.innerHTML = "<b>" + fmtHoras(studied) + "</b> estudadas";
+    var sh = document.getElementById("sum-horas");
+    if(sh){ var d = summaryData(); sh.textContent = d.sec < 1 ? "0h" : fmtHoras(d.sec); }
   }
   setInterval(tick, 250);
 
