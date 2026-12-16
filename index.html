@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="verde">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#16a34a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Ciclo de Estudos" />
+<title>Ciclo de Estudos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2316a34a'/%3E%3Cpath d='M71 30 A28 28 0 1 0 78 58' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round'/%3E%3Cpolygon points='84,14 88,40 62,34' fill='%23ffffff'/%3E%3C/svg%3E" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<link rel="manifest" href="assets/manifest.webmanifest" />
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#ffffff; --card:#ffffff; --ink:#17201a; --muted:#66736a; --line:#e4eae5;
+    --accent:#16a34a; --accent-dark:#15803d; --soft:#e8f6ec; --soft2:#f4faf5;
+    --danger:#c2410c; --radius:16px;
+  }
+  html[data-theme="azul"]{ --accent:#2563eb; --accent-dark:#1d4ed8; --soft:#e8effd; --soft2:#f4f8fe; --line:#e2e9f4; --ink:#16202e; --muted:#64748b; }
+  html[data-theme="roxo"]{ --accent:#7c3aed; --accent-dark:#6d28d9; --soft:#f0eafd; --soft2:#f8f5fe; --line:#e9e2f5; --ink:#211a2e; --muted:#6f6780; }
+  html{ background:var(--bg); }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button, input, select{ font:inherit; color:inherit; }
+  button{ cursor:pointer; min-height:44px; }
+  input, select{ min-height:44px; }
+  .wrap{ max-width:880px; margin:0 auto; padding:14px 16px 40px; }
+
+  /* Abas */
+  .tabs{
+    position:sticky; top:0; z-index:20; background:rgba(255,255,255,.96);
+    display:grid; grid-template-columns:repeat(4,1fr); gap:6px;
+    padding:10px 0; border-bottom:1px solid var(--line);
+  }
+  .tab{
+    border:1px solid transparent; background:transparent; border-radius:12px;
+    font-weight:600; font-size:15px; color:var(--muted); padding:10px 4px;
+  }
+  .tab[aria-selected="true"]{ background:var(--soft); color:var(--accent-dark); border-color:var(--line); }
+  .panel{ display:none; padding-top:18px; }
+  .panel.active{ display:block; }
+  h2{ font-size:20px; margin:0 0 6px; letter-spacing:-.01em; }
+  h3{ font-size:16px; margin:0 0 10px; }
+  .sub{ color:var(--muted); font-size:14px; line-height:1.5; margin:0 0 16px; }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; margin-bottom:16px; box-shadow:0 1px 3px rgba(20,40,25,.04);
+  }
+
+  /* Botões */
+  .btn{
+    border:1px solid var(--line); background:#fff; border-radius:12px;
+    padding:10px 16px; font-weight:600; font-size:15px;
+  }
+  .btn:active{ transform:scale(.98); }
+  .btn-primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn-primary:active{ background:var(--accent-dark); }
+  .btn-soft{ background:var(--soft); border-color:transparent; color:var(--accent-dark); }
+  .btn-danger{ color:var(--danger); }
+  .btn:disabled{ opacity:.45; cursor:default; }
+  .btn-row{ display:flex; flex-wrap:wrap; gap:10px; }
+  .btn-row .btn{ flex:1 1 auto; }
+
+  /* Estado vazio */
+  .empty{ text-align:center; padding:38px 22px; }
+  .empty .ring-ico{
+    width:76px; height:76px; margin:0 auto 16px; border-radius:50%;
+    background:var(--soft); display:flex; align-items:center; justify-content:center;
+  }
+  .empty h2{ margin-bottom:8px; }
+  .empty p{ color:var(--muted); line-height:1.55; margin:0 auto 20px; max-width:420px; font-size:15px; }
+
+  /* Cronômetro */
+  .timer-card{ text-align:center; }
+  .now-label{ color:var(--muted); font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; margin:0 0 4px; }
+  .now-name{ font-size:26px; font-weight:700; letter-spacing:-.02em; margin:0 0 2px; overflow-wrap:anywhere; }
+  .now-meta{ color:var(--muted); font-size:14px; margin:0 0 14px; }
+  .ring-wrap{ position:relative; width:220px; height:220px; margin:0 auto 8px; }
+  .ring-wrap svg{ transform:rotate(-90deg); }
+  .ring-bg{ fill:none; stroke:var(--soft); stroke-width:14; }
+  .ring-fg{ fill:none; stroke:var(--accent); stroke-width:14; stroke-linecap:round; transition:stroke-dashoffset .3s linear; }
+  .ring-center{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:2px;
+  }
+  .clock{ font-size:42px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.02em; line-height:1; }
+  .clock-sub{ color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
+  .timer-actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  .timer-actions .wide{ grid-column:1 / -1; }
+  .q-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; text-align:left; }
+  .q-row label{ display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+  .q-row input{
+    width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px;
+    font-size:17px; font-variant-numeric:tabular-nums; background:#fff;
+  }
+  .q-row input:focus, .field input:focus, .field select:focus, .rename:focus{
+    outline:2px solid var(--accent); outline-offset:1px; border-color:transparent;
+  }
+  .finish-zone{ margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
+  .finish-zone p{ color:var(--muted); font-size:13px; line-height:1.5; margin:8px 0 0; }
+
+  /* Progresso e estatísticas */
+  .progress-track{ height:12px; border-radius:99px; background:var(--soft); overflow:hidden; }
+  .progress-fill{ height:100%; background:var(--accent); border-radius:99px; width:0; transition:width .3s linear; }
+  .progress-text{ display:flex; justify-content:space-between; gap:12px; font-size:14px; margin-top:10px; font-variant-numeric:tabular-nums; }
+  .progress-text b{ color:var(--accent-dark); }
+  .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+  .stat{ border:1px solid var(--line); border-radius:var(--radius); padding:14px 10px; text-align:center; background:#fff; }
+  .stat .v{ font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.15; }
+  .stat .l{ color:var(--muted); font-size:12px; font-weight:600; margin-top:3px; line-height:1.3; }
+
+  /* Fila */
+  .queue{ list-style:none; margin:0; padding:0; }
+  .queue li{
+    display:flex; align-items:center; gap:12px; padding:13px 12px;
+    border:1px solid var(--line); border-radius:14px; margin-bottom:9px; background:#fff;
+  }
+  .queue li.current{ background:var(--soft2); border-color:var(--accent); }
+  .queue li.done{ opacity:.62; }
+  .q-num{
+    flex:0 0 auto; width:32px; height:32px; border-radius:50%;
+    background:var(--soft); color:var(--accent-dark); font-weight:700; font-size:14px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .queue li.current .q-num{ background:var(--accent); color:#fff; }
+  .q-main{ flex:1 1 auto; min-width:0; }
+  .q-name{ font-weight:600; overflow-wrap:anywhere; }
+  .q-detail{ color:var(--muted); font-size:13px; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .q-tag{
+    flex:0 0 auto; font-size:12px; font-weight:700; color:var(--accent-dark);
+    background:var(--soft); border-radius:99px; padding:5px 10px;
+  }
+
+  /* Método / histórico */
+  .method ul{ margin:0; padding-left:20px; line-height:1.65; font-size:15px; }
+  .history{ list-style:none; margin:0; padding:0; }
+  .history li{
+    display:flex; justify-content:space-between; gap:14px; padding:12px 2px;
+    border-bottom:1px solid var(--line); font-size:14px;
+  }
+  .history li:last-child{ border-bottom:none; }
+  .history .h-main b{ display:block; font-size:15px; }
+  .history .h-main span{ color:var(--muted); }
+  .history .h-side{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .history .h-side span{ display:block; color:var(--muted); margin-top:2px; }
+  .muted{ color:var(--muted); font-size:14px; line-height:1.55; }
+
+  /* Editor de matérias */
+  .add-form{ display:grid; grid-template-columns:1fr 128px; gap:10px; }
+  .add-form .btn{ grid-column:1 / -1; }
+  .field label{ display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+  .field input, .field select{
+    width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:16px; background:#fff;
+  }
+  .subject-list{ list-style:none; margin:0; padding:0; }
+  .subject-list li{
+    border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; background:#fff;
+  }
+  .s-top{ display:flex; gap:8px; align-items:center; }
+  .rename{
+    flex:1 1 auto; min-width:0; border:1px solid transparent; border-radius:10px;
+    padding:9px 10px; font-weight:600; font-size:16px; background:var(--soft2);
+  }
+  .icon-btn{
+    flex:0 0 auto; width:44px; height:44px; border:1px solid var(--line); background:#fff;
+    border-radius:12px; font-size:17px; line-height:1; padding:0;
+  }
+  .icon-btn:disabled{ opacity:.35; }
+  .s-bottom{ display:flex; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap; }
+  .stepper{ display:flex; align-items:center; gap:6px; }
+  .stepper button{
+    width:44px; height:44px; border-radius:12px; border:1px solid var(--line);
+    background:var(--soft); color:var(--accent-dark); font-size:20px; font-weight:700; padding:0;
+  }
+  .stepper button:disabled{ opacity:.35; }
+  .stepper .carga{ min-width:74px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
+  .s-bottom .spacer{ flex:1; }
+  .remove-btn{ border:none; background:none; color:var(--danger); font-weight:600; padding:10px 6px; }
+  .total-line{
+    display:flex; justify-content:space-between; font-size:15px; padding-top:6px;
+    font-variant-numeric:tabular-nums;
+  }
+  .total-line b{ color:var(--accent-dark); }
+
+  /* Gráficos */
+  .chart-grid{ display:grid; grid-template-columns:1fr; gap:16px; }
+  @media (min-width:720px){ .chart-grid{ grid-template-columns:1fr 1fr; } .add-form{ grid-template-columns:1fr 150px auto; } .add-form .btn{ grid-column:auto; } }
+  .pie-wrap{ display:flex; justify-content:center; padding:6px 0 14px; }
+  .legend{ list-style:none; margin:0; padding:0; }
+  .legend li{
+    display:flex; align-items:center; gap:10px; padding:8px 2px;
+    border-bottom:1px solid var(--line); font-size:14px;
+  }
+  .legend li:last-child{ border-bottom:none; }
+  .dot{ flex:0 0 auto; width:14px; height:14px; border-radius:4px; }
+  .legend .l-name{ flex:1; min-width:0; overflow-wrap:anywhere; }
+  .legend .l-val{ font-variant-numeric:tabular-nums; color:var(--muted); white-space:nowrap; }
+
+  /* Personalizar */
+  .theme-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .theme-btn{
+    border:2px solid var(--line); background:#fff; border-radius:14px; padding:14px 8px;
+    font-weight:600; font-size:14px; display:flex; flex-direction:column; align-items:center; gap:9px;
+  }
+  .theme-btn .swatch{ width:38px; height:38px; border-radius:50%; }
+  .theme-btn[aria-pressed="true"]{ border-color:var(--accent); background:var(--soft2); }
+  .stack{ display:flex; flex-direction:column; gap:10px; }
+  .stack .btn{ width:100%; }
+
+  /* Modal e toast */
+  .overlay{
+    position:fixed; inset:0; background:rgba(15,25,18,.45); z-index:50;
+    display:none; align-items:flex-end; justify-content:center; padding:16px;
+    padding-bottom:max(16px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .overlay.open{ display:flex; }
+  @media (min-width:640px){ .overlay{ align-items:center; } }
+  .modal{
+    background:#fff; border-radius:20px; padding:22px; width:100%; max-width:440px;
+    box-shadow:0 18px 50px rgba(0,0,0,.22);
+  }
+  .modal h3{ font-size:18px; margin-bottom:8px; }
+  .modal p{ color:var(--muted); line-height:1.55; font-size:15px; margin:0 0 20px; }
+  .modal .btn-row .btn{ min-height:50px; }
+  .toast{
+    position:fixed; left:50%; transform:translate(-50%, 20px); z-index:60;
+    bottom:calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background:var(--ink); color:#fff; border-radius:99px; padding:12px 20px;
+    font-size:14px; font-weight:600; opacity:0; pointer-events:none;
+    transition:opacity .25s, transform .25s; max-width:calc(100vw - 32px); text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+  .visually-hidden{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="tabs" role="tablist" aria-label="Seções">
+    <button class="tab" role="tab" data-tab="ciclo" aria-selected="true">Ciclo</button>
+    <button class="tab" role="tab" data-tab="montagem" aria-selected="false">Montagem</button>
+    <button class="tab" role="tab" data-tab="graficos" aria-selected="false">Gráficos</button>
+    <button class="tab" role="tab" data-tab="personalizar" aria-selected="false">Personalizar</button>
+  </nav>
+
+  <section class="panel active" id="panel-ciclo" role="tabpanel"></section>
+  <section class="panel" id="panel-montagem" role="tabpanel"></section>
+  <section class="panel" id="panel-graficos" role="tabpanel"></section>
+  <section class="panel" id="panel-personalizar" role="tabpanel"></section>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <p id="modal-text"></p>
+    <div class="btn-row">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn btn-primary" id="modal-confirm">Confirmar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="import-file" accept="application/json,.json" class="visually-hidden" aria-label="Arquivo de backup" />
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "ciclo-de-estudos-v1";
+  var PALETTE = ["#16a34a","#2563eb","#7c3aed","#ea580c","#0891b2","#db2777","#65a30d","#b45309","#4f46e5","#0d9488","#c026d3","#475569"];
+  var THEMES = [
+    { id:"verde", nome:"Verde claro", cor:"#16a34a" },
+    { id:"azul",  nome:"Azul claro",  cor:"#2563eb" },
+    { id:"roxo",  nome:"Roxo claro",  cor:"#7c3aed" }
+  ];
+
+  function uid(){ return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  function blankState(){
+    return {
+      theme:"verde", subjects:[], currentId:null,
+      roundNumber:1, roundsCompleted:0,
+      entries:{}, totals:{}, history:[],
+      timer:{ running:false, startedAt:null, baseSec:0 }
+    };
+  }
+  function clampMinutes(m){
+    m = Math.round((Number(m)||60)/15)*15;
+    return Math.max(15, Math.min(120, m));
+  }
+  function sanitize(raw){
+    var s = blankState();
+    if(!raw || typeof raw !== "object") return s;
+    if(THEMES.some(function(t){ return t.id === raw.theme; })) s.theme = raw.theme;
+    if(Array.isArray(raw.subjects)){
+      s.subjects = raw.subjects.filter(function(x){ return x && typeof x.name === "string" && x.name.trim(); })
+        .map(function(x){ return { id: typeof x.id === "string" && x.id ? x.id : uid(), name:x.name.trim().slice(0,80), minutes:clampMinutes(x.minutes) }; });
+    }
+    s.currentId = typeof raw.currentId === "string" ? raw.currentId : null;
+    s.roundNumber = Math.max(1, parseInt(raw.roundNumber,10)||1);
+    s.roundsCompleted = Math.max(0, parseInt(raw.roundsCompleted,10)||0);
+    ["entries","totals"].forEach(function(k){
+      if(raw[k] && typeof raw[k] === "object"){
+        Object.keys(raw[k]).forEach(function(id){
+          var e = raw[k][id] || {};
+          s[k][id] = {
+            sec: Math.max(0, Number(e.sec)||0),
+            q: Math.max(0, parseInt(e.q,10)||0),
+            c: Math.max(0, parseInt(e.c,10)||0),
+            done: !!e.done
+          };
+        });
+      }
+    });
+    if(Array.isArray(raw.history)){
+      s.history = raw.history.filter(function(h){ return h && typeof h === "object"; }).map(function(h){
+        return {
+          round: Math.max(1, parseInt(h.round,10)||1),
+          date: typeof h.date === "string" ? h.date : new Date().toISOString(),
+          studiedSec: Math.max(0, Number(h.studiedSec)||0),
+          plannedSec: Math.max(0, Number(h.plannedSec)||0),
+          questions: Math.max(0, parseInt(h.questions,10)||0),
+          correct: Math.max(0, parseInt(h.correct,10)||0),
+          complete: !!h.complete
+        };
+      });
+    }
+    if(raw.timer && typeof raw.timer === "object"){
+      s.timer = {
+        running: !!raw.timer.running,
+        startedAt: Number(raw.timer.startedAt)||null,
+        baseSec: Math.max(0, Number(raw.timer.baseSec)||0)
+      };
+      if(s.timer.running && !s.timer.startedAt) s.timer.running = false;
+    }
+    return s;
+  }
+  function load(){
+    try{ return sanitize(JSON.parse(localStorage.getItem(KEY))); }
+    catch(e){ return blankState(); }
+  }
+  var state = load();
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+  function subjectById(id){
+    for(var i=0;i<state.subjects.length;i++) if(state.subjects[i].id === id) return state.subjects[i];
+    return null;
+  }
+  function entry(id){
+    if(!state.entries[id]) state.entries[id] = { sec:0, q:0, c:0, done:false };
+    return state.entries[id];
+  }
+  function totalEntry(id){
+    if(!state.totals[id]) state.totals[id] = { sec:0, q:0, c:0, done:false };
+    return state.totals[id];
+  }
+  function plannedSec(){ return state.subjects.reduce(function(a,s){ return a + s.minutes*60; },0); }
+  function ensureCurrent(){
+    var cur = subjectById(state.currentId);
+    if(cur && !entry(cur.id).done) return cur;
+    for(var i=0;i<state.subjects.length;i++){
+      if(!entry(state.subjects[i].id).done){ state.currentId = state.subjects[i].id; return state.subjects[i]; }
+    }
+    state.currentId = state.subjects.length ? state.subjects[0].id : null;
+    return state.subjects[0] || null;
+  }
+  function effectiveSec(){
+    var sec = state.timer.baseSec;
+    if(state.timer.running && state.timer.startedAt){
+      sec += Math.max(0, (Date.now() - state.timer.startedAt)/1000);
+    }
+    return sec;
+  }
+  function roundStudiedSec(){
+    var cur = ensureCurrent();
+    var sum = 0;
+    state.subjects.forEach(function(s){
+      var e = entry(s.id);
+      if(e.done) sum += e.sec;
+      else if(cur && s.id === cur.id) sum += Math.min(effectiveSec(), s.minutes*60);
+    });
+    return sum;
+  }
+  function roundQuestions(){
+    var q=0, c=0;
+    state.subjects.forEach(function(s){ var e=entry(s.id); q+=e.q; c+=e.c; });
+    return { q:q, c:c };
+  }
+  function fmtCarga(min){
+    if(min < 60) return min + "min";
+    var h = Math.floor(min/60), m = min%60;
+    return m ? h + "h" + (m<10?"0":"") + m : h + "h";
+  }
+  function fmtHoras(sec){
+    sec = Math.round(sec);
+    if(sec < 60) return sec + "s";
+    var h = Math.floor(sec/3600), m = Math.round((sec%3600)/60);
+    if(m === 60){ h++; m = 0; }
+    if(!h) return m + "min";
+    return m ? h + "h " + m + "min" : h + "h";
+  }
+  function fmtClock(sec){
+    sec = Math.max(0, Math.floor(sec));
+    var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+    function p(n){ return (n<10?"0":"") + n; }
+    return h ? h + ":" + p(m) + ":" + p(s) : p(m) + ":" + p(s);
+  }
+  function fmtData(iso){
+    var d = new Date(iso);
+    if(isNaN(d)) return "";
+    return d.toLocaleDateString("pt-BR", { day:"2-digit", month:"2-digit", year:"numeric" }) +
+      " às " + d.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+  }
+
+  /* ---------- toast e confirmação ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3200);
+  }
+  var confirmCb = null;
+  function confirmDialog(title, text, confirmLabel, cb){
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-text").textContent = text;
+    document.getElementById("modal-confirm").textContent = confirmLabel || "Confirmar";
+    confirmCb = cb;
+    document.getElementById("overlay").classList.add("open");
+  }
+  function closeDialog(){
+    document.getElementById("overlay").classList.remove("open");
+    confirmCb = null;
+  }
+  document.getElementById("modal-cancel").addEventListener("click", closeDialog);
+  document.getElementById("overlay").addEventListener("click", function(e){
+    if(e.target === this) closeDialog();
+  });
+  document.getElementById("modal-confirm").addEventListener("click", function(){
+    var cb = confirmCb;
+    closeDialog();
+    if(cb) cb();
+  });
+
+  /* ---------- lógica do ciclo ---------- */
+  function resetTimer(){ state.timer = { running:false, startedAt:null, baseSec:0 }; }
+
+  function closeRound(complete){
+    var cur = ensureCurrent();
+    var studied = 0, q = 0, c = 0;
+    state.subjects.forEach(function(s){
+      var e = entry(s.id);
+      var sec = e.done ? e.sec : (cur && s.id === cur.id ? Math.min(effectiveSec(), s.minutes*60) : 0);
+      studied += sec; q += e.q; c += e.c;
+      if(!e.done && sec > 0){ var t = totalEntry(s.id); t.sec += sec; }
+      if(!e.done && (e.q || e.c)){ var t2 = totalEntry(s.id); t2.q += e.q; t2.c += e.c; }
+    });
+    state.history.unshift({
+      round: state.roundNumber, date: new Date().toISOString(),
+      studiedSec: Math.round(studied), plannedSec: plannedSec(),
+      questions: q, correct: c, complete: !!complete
+    });
+    if(complete) state.roundsCompleted++;
+    state.roundNumber++;
+    state.entries = {};
+    resetTimer();
+    state.currentId = state.subjects.length ? state.subjects[0].id : null;
+  }
+
+  function completeBlock(auto){
+    var cur = ensureCurrent();
+    if(!cur) return;
+    var cap = cur.minutes*60;
+    var sec = Math.min(effectiveSec(), cap);
+    var e = entry(cur.id);
+    e.sec = Math.round(sec);
+    e.done = true;
+    var t = totalEntry(cur.id);
+    t.sec += e.sec; t.q += e.q; t.c += e.c;
+    resetTimer();
+
+    var idx = state.subjects.indexOf(cur);
+    var next = null;
+    for(var i=1;i<=state.subjects.length;i++){
+      var cand = state.subjects[(idx+i) % state.subjects.length];
+      if(!entry(cand.id).done){ next = cand; break; }
+    }
+    if(!next){
+      closeRound(true);
+      save(); renderAll();
+      toast("Volta concluída. Nova volta pronta para começar.");
+      return;
+    }
+    state.currentId = next.id;
+    save(); renderAll();
+    toast(auto ? "Carga atingida. Próxima matéria: " + next.name : "Bloco concluído. Próxima matéria: " + next.name);
+  }
+
+  /* ---------- render: Ciclo ---------- */
+  var CIRC = 2 * Math.PI * 84;
+  function emptyHTML(){
+    return '<div class="card empty">' +
+      '<div class="ring-ico" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 100 100"><path d="M71 30 A28 28 0 1 0 78 58" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round"/><polygon points="84,14 88,40 62,34" fill="var(--accent)"/></svg></div>' +
+      '<h2>Monte o seu ciclo</h2>' +
+      '<p>Adicione as matérias e a carga de cada uma. Depois é só seguir a fila de blocos, um de cada vez, no seu ritmo.</p>' +
+      '<button class="btn btn-primary" data-action="goto" data-tab="montagem">Adicionar a primeira matéria</button>' +
+      '</div>' + methodHTML();
+  }
+  function methodHTML(){
+    return '<div class="card method"><h3>Como funciona o ciclo</h3><ul>' +
+      '<li>Siga a fila de blocos na ordem, sem escolher a matéria do dia: terminou um bloco, o próximo já está definido.</li>' +
+      '<li>Dentro do tempo de cada matéria, alterne teoria curta e questões. A revisão acontece resolvendo questões, no tempo da própria matéria.</li>' +
+      '<li>Faltou um dia? Continue de onde parou, sem dobrar a carga no dia seguinte.</li>' +
+      '<li>Reserve 1 dia livre por semana para descansar de verdade.</li>' +
+      '</ul></div>';
+  }
+  function renderCiclo(){
+    var el = document.getElementById("panel-ciclo");
+    if(!state.subjects.length){ el.innerHTML = emptyHTML(); return; }
+    var cur = ensureCurrent();
+    var eff = Math.min(effectiveSec(), cur.minutes*60);
+    var pct = cur.minutes ? eff/(cur.minutes*60) : 0;
+    var studied = roundStudiedSec(), planned = plannedSec();
+    var rpct = planned ? Math.min(100, studied/planned*100) : 0;
+    var rq = roundQuestions();
+    var running = state.timer.running;
+    var started = eff > 0.5;
+    var e = entry(cur.id);
+
+    var queue = state.subjects.map(function(s, i){
+      var en = entry(s.id);
+      var isCur = s.id === cur.id;
+      var detail;
+      if(en.done) detail = "Estudado: " + fmtHoras(en.sec) + " de " + fmtCarga(s.minutes) +
+        (en.q ? " · " + en.c + "/" + en.q + " questões" : "");
+      else if(isCur) detail = "Carga: " + fmtCarga(s.minutes) + (started ? " · em andamento" : "");
+      else detail = "Carga: " + fmtCarga(s.minutes);
+      return '<li class="' + (en.done ? "done" : isCur ? "current" : "") + '">' +
+        '<span class="q-num" aria-hidden="true">' + (en.done ? "✓" : (i+1)) + '</span>' +
+        '<span class="q-main"><span class="q-name">' + esc(s.name) + '</span>' +
+        '<span class="q-detail" style="display:block">' + detail + '</span></span>' +
+        (isCur ? '<span class="q-tag">Agora</span>' : "") + '</li>';
+    }).join("");
+
+    var hist = state.history.length
+      ? '<ul class="history">' + state.history.slice(0,20).map(function(h){
+          return '<li><span class="h-main"><b>Volta ' + h.round + (h.complete ? " concluída" : " encerrada") + '</b>' +
+            '<span>' + fmtData(h.date) + '</span></span>' +
+            '<span class="h-side">' + fmtHoras(h.studiedSec) + ' de ' + fmtHoras(h.plannedSec) +
+            (h.questions ? '<span>' + h.correct + '/' + h.questions + ' questões</span>' : "") +
+            '</span></li>';
+        }).join("") + '</ul>'
+      : '<p class="muted">Nenhuma volta registrada ainda. Ao concluir todos os blocos ou finalizar o ciclo, a volta aparece aqui.</p>';
+
+    el.innerHTML =
+      '<div class="stats">' +
+        '<div class="stat"><div class="v">' + state.roundNumber + 'ª</div><div class="l">Volta atual</div></div>' +
+        '<div class="stat"><div class="v">' + state.roundsCompleted + '</div><div class="l">Voltas concluídas</div></div>' +
+        '<div class="stat"><div class="v">' + (rq.q ? rq.c + "/" + rq.q : "0") + '</div><div class="l">Questões na volta</div></div>' +
+      '</div>' +
+
+      '<div class="card timer-card">' +
+        '<p class="now-label">Matéria atual</p>' +
+        '<p class="now-name">' + esc(cur.name) + '</p>' +
+        '<p class="now-meta">Carga do bloco: ' + fmtCarga(cur.minutes) + '</p>' +
+        '<div class="ring-wrap">' +
+          '<svg width="220" height="220" viewBox="0 0 220 220" aria-hidden="true">' +
+            '<circle class="ring-bg" cx="110" cy="110" r="84"></circle>' +
+            '<circle class="ring-fg" id="ring-fg" cx="110" cy="110" r="84" stroke-dasharray="' + CIRC.toFixed(1) + '" stroke-dashoffset="' + (CIRC*(1-pct)).toFixed(1) + '"></circle>' +
+          '</svg>' +
+          '<div class="ring-center"><div class="clock" id="clock">' + fmtClock(eff) + '</div>' +
+          '<div class="clock-sub" id="clock-sub">restam ' + fmtClock(Math.max(0, cur.minutes*60 - eff)) + '</div></div>' +
+        '</div>' +
+        '<div class="timer-actions">' +
+          (running
+            ? '<button class="btn btn-primary" data-action="pause">Pausar</button>'
+            : '<button class="btn btn-primary" data-action="start">' + (started ? "Retomar" : "Iniciar") + '</button>') +
+          '<button class="btn" data-action="reset-timer" ' + (started || running ? "" : "disabled") + '>Zerar cronômetro</button>' +
+          '<button class="btn btn-soft wide" data-action="complete">Concluir bloco</button>' +
+        '</div>' +
+        '<div class="q-row">' +
+          '<div><label for="q-feitas">Questões feitas</label><input id="q-feitas" type="number" inputmode="numeric" min="0" step="1" value="' + (e.q||"") + '" placeholder="0"></div>' +
+          '<div><label for="q-acertos">Acertos</label><input id="q-acertos" type="number" inputmode="numeric" min="0" step="1" value="' + (e.c||"") + '" placeholder="0"></div>' +
+        '</div>' +
+        '<div class="finish-zone">' +
+          '<button class="btn" data-action="finish" style="width:100%">Finalizar ciclo</button>' +
+          '<p>Encerra a volta atual mesmo incompleta, contando só as horas realmente estudadas, e começa uma nova volta.</p>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card"><h3>Progresso da volta</h3>' +
+        '<div class="progress-track"><div class="progress-fill" id="round-fill" style="width:' + rpct.toFixed(1) + '%"></div></div>' +
+        '<div class="progress-text"><span id="round-studied"><b>' + fmtHoras(studied) + '</b> estudadas</span>' +
+        '<span id="round-total">de ' + fmtHoras(planned) + ' na volta</span></div>' +
+      '</div>' +
+
+      '<div class="card"><h3>Fila de blocos</h3><ol class="queue">' + queue + '</ol></div>' +
+      methodHTML() +
+      '<div class="card"><h3>Histórico de voltas</h3>' + hist + '</div>';
+  }
+
+  /* ---------- render: editor de matérias ---------- */
+  function cargaOptions(selected){
+    var out = "";
+    for(var m=15;m<=120;m+=15){
+      out += '<option value="' + m + '"' + (m===selected?" selected":"") + '>' + fmtCarga(m) + '</option>';
+    }
+    return out;
+  }
+  function editorHTML(){
+    var list;
+    if(!state.subjects.length){
+      list = '<p class="muted">Nenhuma matéria ainda. Adicione a primeira acima para começar o ciclo.</p>';
+    } else {
+      list = '<ol class="subject-list">' + state.subjects.map(function(s, i){
+        return '<li>' +
+          '<div class="s-top">' +
+            '<input class="rename" data-id="' + s.id + '" value="' + esc(s.name) + '" maxlength="80" aria-label="Nome da matéria">' +
+            '<button class="icon-btn" data-action="up" data-id="' + s.id + '" aria-label="Mover para cima" ' + (i===0?"disabled":"") + '>↑</button>' +
+            '<button class="icon-btn" data-action="down" data-id="' + s.id + '" aria-label="Mover para baixo" ' + (i===state.subjects.length-1?"disabled":"") + '>↓</button>' +
+          '</div>' +
+          '<div class="s-bottom">' +
+            '<div class="stepper" aria-label="Carga da matéria">' +
+              '<button data-action="minus" data-id="' + s.id + '" aria-label="Diminuir 15 minutos" ' + (s.minutes<=15?"disabled":"") + '>−</button>' +
+              '<span class="carga">' + fmtCarga(s.minutes) + '</span>' +
+              '<button data-action="plus" data-id="' + s.id + '" aria-label="Aumentar 15 minutos" ' + (s.minutes>=120?"disabled":"") + '>+</button>' +
+            '</div>' +
+            '<span class="spacer"></span>' +
+            '<button class="remove-btn" data-action="remove" data-id="' + s.id + '">Remover</button>' +
+          '</div></li>';
+      }).join("") + '</ol>' +
+      '<div class="total-line"><span>Total da volta (' + state.subjects.length + (state.subjects.length===1?" matéria":" matérias") + ')</span><b>' + fmtHoras(plannedSec()) + '</b></div>';
+    }
+    return '<form class="add-form" data-add-form>' +
+        '<div class="field"><label>Nome da matéria</label><input name="nome" maxlength="80" placeholder="Ex.: Português" autocomplete="off"></div>' +
+        '<div class="field"><label>Carga</label><select name="carga">' + cargaOptions(60) + '</select></div>' +
+        '<button class="btn btn-primary" type="submit">Adicionar</button>' +
+      '</form>' +
+      '<div style="height:18px"></div>' + list;
+  }
+  function renderMontagem(){
+    document.getElementById("panel-montagem").innerHTML =
+      '<h2>Montagem do ciclo</h2>' +
+      '<p class="sub">Um bloco por matéria, na ordem da fila. A carga vai de 15min a 2h, de 15 em 15 minutos, e vale já para a volta em andamento.</p>' +
+      '<div class="card">' + editorHTML() + '</div>';
+  }
+
+  /* ---------- render: Gráficos ---------- */
+  function pieSVG(items){
+    var total = items.reduce(function(a,x){ return a + x.value; },0);
+    if(!total) return "";
+    if(items.length === 1){
+      return '<svg width="190" height="190" viewBox="0 0 190 190" role="img" aria-label="Gráfico de pizza"><circle cx="95" cy="95" r="88" fill="' + items[0].color + '"></circle></svg>';
+    }
+    var cx=95, cy=95, r=88, angle=-Math.PI/2, paths="";
+    items.forEach(function(x){
+      var frac = x.value/total;
+      var a2 = angle + frac*Math.PI*2;
+      var x1 = cx + r*Math.cos(angle), y1 = cy + r*Math.sin(angle);
+      var x2 = cx + r*Math.cos(a2), y2 = cy + r*Math.sin(a2);
+      var large = frac > 0.5 ? 1 : 0;
+      paths += '<path d="M' + cx + ' ' + cy + ' L' + x1.toFixed(2) + ' ' + y1.toFixed(2) +
+        ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x2.toFixed(2) + ' ' + y2.toFixed(2) +
+        ' Z" fill="' + x.color + '" stroke="#fff" stroke-width="2"></path>';
+      angle = a2;
+    });
+    return '<svg width="190" height="190" viewBox="0 0 190 190" role="img" aria-label="Gráfico de pizza">' + paths + '</svg>';
+  }
+  function chartCard(title, items, emptyMsg){
+    var total = items.reduce(function(a,x){ return a + x.value; },0);
+    if(!total){
+      return '<div class="card"><h3>' + title + '</h3><p class="muted">' + emptyMsg + '</p></div>';
+    }
+    var legend = items.map(function(x){
+      var pct = Math.round(x.value/total*100);
+      return '<li><span class="dot" style="background:' + x.color + '"></span>' +
+        '<span class="l-name">' + esc(x.name) + '</span>' +
+        '<span class="l-val">' + fmtHoras(x.value) + ' · ' + pct + '%</span></li>';
+    }).join("");
+    return '<div class="card"><h3>' + title + '</h3>' +
+      '<div class="pie-wrap">' + pieSVG(items) + '</div>' +
+      '<ul class="legend">' + legend + '</ul></div>';
+  }
+  function renderGraficos(){
+    var planned = state.subjects.map(function(s,i){
+      return { name:s.name, value:s.minutes*60, color:PALETTE[i % PALETTE.length] };
+    });
+    var cur = ensureCurrent();
+    var studied = state.subjects.map(function(s,i){
+      var t = state.totals[s.id] ? state.totals[s.id].sec : 0;
+      var e = entry(s.id);
+      var extra = 0;
+      if(e.done) extra = 0; // já somado aos totais ao concluir
+      else if(cur && s.id === cur.id) extra = Math.min(effectiveSec(), s.minutes*60);
+      return { name:s.name, value:t + extra, color:PALETTE[i % PALETTE.length] };
+    }).filter(function(x){ return x.value > 0; });
+    var totalQ = 0, totalC = 0;
+    Object.keys(state.totals).forEach(function(id){ totalQ += state.totals[id].q; totalC += state.totals[id].c; });
+    // questões de blocos já concluídos estão nos totais; soma só as pendentes da volta
+    state.subjects.forEach(function(s){
+      var e = entry(s.id);
+      if(!e.done){ totalQ += e.q; totalC += e.c; }
+    });
+    document.getElementById("panel-graficos").innerHTML =
+      '<h2>Gráficos</h2>' +
+      '<p class="sub">Como a carga da volta está dividida e onde suas horas de estudo foram parar até agora.</p>' +
+      (state.subjects.length
+        ? '<div class="chart-grid">' +
+            chartCard("Carga planejada por matéria", planned, "") +
+            chartCard("Horas estudadas por matéria", studied, "Nenhuma hora estudada ainda. Inicie o cronômetro na aba Ciclo e o gráfico aparece aqui.") +
+          '</div>' +
+          '<div class="stats" style="grid-template-columns:repeat(2,1fr)">' +
+            '<div class="stat"><div class="v">' + fmtHoras(studied.reduce(function(a,x){return a+x.value;},0)) + '</div><div class="l">Total estudado</div></div>' +
+            '<div class="stat"><div class="v">' + (totalQ ? totalC + "/" + totalQ + " (" + Math.round(totalC/totalQ*100) + "%)" : "0") + '</div><div class="l">Questões e acertos</div></div>' +
+          '</div>'
+        : '<div class="card empty"><h2>Sem matérias ainda</h2><p>Adicione matérias na Montagem para ver a divisão da carga e das horas estudadas.</p>' +
+          '<button class="btn btn-primary" data-action="goto" data-tab="montagem">Ir para a Montagem</button></div>');
+  }
+
+  /* ---------- render: Personalizar ---------- */
+  function renderPersonalizar(){
+    var themes = THEMES.map(function(t){
+      return '<button class="theme-btn" data-action="theme" data-theme="' + t.id + '" aria-pressed="' + (state.theme===t.id) + '">' +
+        '<span class="swatch" style="background:' + t.cor + '"></span>' + t.nome + '</button>';
+    }).join("");
+    document.getElementById("panel-personalizar").innerHTML =
+      '<h2>Personalizar</h2>' +
+      '<p class="sub">O fundo fica sempre branco; a cor escolhida aparece nos botões, na aba ativa, no cronômetro e nos destaques.</p>' +
+      '<div class="card"><h3>Variação de cor</h3><div class="theme-row">' + themes + '</div></div>' +
+      '<div class="card"><h3>Matérias e cargas</h3>' + editorHTML() + '</div>' +
+      '<div class="card"><h3>Backup</h3>' +
+        '<p class="muted" style="margin-top:0">Seu ciclo fica salvo neste navegador, neste aparelho. Exporte o backup em JSON para guardar uma cópia ou levar para outro aparelho.</p>' +
+        '<div class="stack">' +
+          '<button class="btn btn-soft" data-action="export">Exportar backup (JSON)</button>' +
+          '<button class="btn" data-action="import">Importar backup (JSON)</button>' +
+        '</div></div>' +
+      '<div class="card"><h3>Progresso</h3>' +
+        '<p class="muted" style="margin-top:0">Apaga horas estudadas, questões, voltas e histórico. As matérias, as cargas e a cor escolhida continuam.</p>' +
+        '<button class="btn btn-danger" data-action="reset-progress" style="width:100%">Zerar progresso</button>' +
+      '</div>';
+  }
+
+  function renderAll(){
+    document.documentElement.setAttribute("data-theme", state.theme);
+    renderCiclo(); renderMontagem(); renderGraficos(); renderPersonalizar();
+  }
+
+  /* ---------- abas ---------- */
+  function showTab(name){
+    document.querySelectorAll(".tab").forEach(function(t){
+      t.setAttribute("aria-selected", t.getAttribute("data-tab") === name ? "true" : "false");
+    });
+    document.querySelectorAll(".panel").forEach(function(p){
+      p.classList.toggle("active", p.id === "panel-" + name);
+    });
+    if(name === "graficos") renderGraficos();
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.addEventListener("click", function(){ showTab(t.getAttribute("data-tab")); });
+  });
+
+  /* ---------- ações ---------- */
+  document.addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-action]");
+    if(!btn) return;
+    var action = btn.getAttribute("data-action");
+    var id = btn.getAttribute("data-id");
+    var s = id ? subjectById(id) : null;
+
+    if(action === "goto"){ showTab(btn.getAttribute("data-tab")); }
+    else if(action === "start"){
+      state.timer.running = true;
+      state.timer.startedAt = Date.now();
+      save(); renderCiclo();
+    }
+    else if(action === "pause"){
+      state.timer.baseSec = effectiveSec();
+      state.timer.running = false;
+      state.timer.startedAt = null;
+      save(); renderCiclo();
+    }
+    else if(action === "reset-timer"){
+      confirmDialog("Zerar o cronômetro?", "O tempo já contado neste bloco será apagado. As questões registradas continuam.", "Zerar", function(){
+        resetTimer(); save(); renderCiclo(); toast("Cronômetro zerado.");
+      });
+    }
+    else if(action === "complete"){
+      if(effectiveSec() < 1){
+        confirmDialog("Concluir sem estudar?", "Nenhum tempo foi contado neste bloco. Concluir agora registra 0min para esta matéria e avança a fila.", "Concluir mesmo assim", function(){ completeBlock(false); });
+      } else completeBlock(false);
+    }
+    else if(action === "finish"){
+      confirmDialog("Finalizar o ciclo?",
+        "A volta " + state.roundNumber + " será encerrada contando só as horas realmente estudadas (" + fmtHoras(roundStudiedSec()) + " de " + fmtHoras(plannedSec()) + ") e uma nova volta começa do início da fila.",
+        "Finalizar ciclo", function(){
+          closeRound(false);
+          save(); renderAll();
+          toast("Ciclo finalizado. Nova volta pronta.");
+        });
+    }
+    else if(action === "up" || action === "down"){
+      var i = state.subjects.indexOf(s);
+      var j = action === "up" ? i-1 : i+1;
+      if(i < 0 || j < 0 || j >= state.subjects.length) return;
+      var tmp = state.subjects[i]; state.subjects[i] = state.subjects[j]; state.subjects[j] = tmp;
+      save(); renderAll();
+    }
+    else if(action === "plus" || action === "minus"){
+      if(!s) return;
+      s.minutes = clampMinutes(s.minutes + (action === "plus" ? 15 : -15));
+      save(); renderAll();
+    }
+    else if(action === "remove"){
+      if(!s) return;
+      confirmDialog("Remover matéria?", '"' + s.name + '" sai da fila do ciclo. O histórico de voltas anteriores não muda.', "Remover", function(){
+        var wasCurrent = state.currentId === s.id;
+        state.subjects = state.subjects.filter(function(x){ return x.id !== s.id; });
+        delete state.entries[s.id];
+        if(wasCurrent){ resetTimer(); state.currentId = null; }
+        ensureCurrent();
+        save(); renderAll();
+        toast("Matéria removida.");
+      });
+    }
+    else if(action === "theme"){
+      state.theme = btn.getAttribute("data-theme");
+      save(); renderAll();
+    }
+    else if(action === "export"){
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ciclo-de-estudos-backup.json";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      toast("Backup exportado.");
+    }
+    else if(action === "import"){
+      document.getElementById("import-file").click();
+    }
+    else if(action === "reset-progress"){
+      confirmDialog("Zerar o progresso?",
+        "Horas estudadas, questões, voltas concluídas e histórico serão apagados. Matérias, cargas e cor continuam como estão.",
+        "Zerar progresso", function(){
+          state.entries = {}; state.totals = {}; state.history = [];
+          state.roundNumber = 1; state.roundsCompleted = 0;
+          resetTimer();
+          state.currentId = state.subjects.length ? state.subjects[0].id : null;
+          save(); renderAll();
+          toast("Progresso zerado.");
+        });
+    }
+  });
+
+  document.addEventListener("submit", function(ev){
+    var form = ev.target.closest("[data-add-form]");
+    if(!form) return;
+    ev.preventDefault();
+    var nome = form.querySelector('[name="nome"]').value.trim();
+    var carga = clampMinutes(form.querySelector('[name="carga"]').value);
+    if(!nome){ toast("Dê um nome para a matéria."); form.querySelector('[name="nome"]').focus(); return; }
+    var s = { id: uid(), name: nome.slice(0,80), minutes: carga };
+    state.subjects.push(s);
+    ensureCurrent();
+    save(); renderAll();
+    toast("Matéria adicionada: " + s.name);
+    var panel = form.closest(".panel");
+    var input = panel ? panel.querySelector('[name="nome"]') : null;
+    if(input) input.focus();
+  });
+
+  document.addEventListener("change", function(ev){
+    if(ev.target.classList && ev.target.classList.contains("rename")){
+      var s = subjectById(ev.target.getAttribute("data-id"));
+      var nome = ev.target.value.trim();
+      if(s && nome){ s.name = nome.slice(0,80); save(); renderAll(); toast("Matéria renomeada."); }
+      else renderAll();
+    }
+  });
+
+  document.addEventListener("input", function(ev){
+    if(ev.target.id !== "q-feitas" && ev.target.id !== "q-acertos") return;
+    var cur = ensureCurrent();
+    if(!cur) return;
+    var e = entry(cur.id);
+    var qEl = document.getElementById("q-feitas");
+    var cEl = document.getElementById("q-acertos");
+    e.q = Math.max(0, parseInt(qEl.value,10)||0);
+    e.c = Math.max(0, parseInt(cEl.value,10)||0);
+    if(e.c > e.q && ev.target.id === "q-acertos"){ e.c = e.q; cEl.value = e.q || ""; }
+    save();
+  });
+
+  document.getElementById("import-file").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var imported;
+      try{ imported = sanitize(JSON.parse(String(reader.result))); }
+      catch(e){ toast("Arquivo inválido. Nada foi alterado."); return; }
+      confirmDialog("Importar backup?",
+        "O backup tem " + imported.subjects.length + (imported.subjects.length===1?" matéria":" matérias") +
+        " e substituirá o ciclo e o progresso atuais deste navegador.",
+        "Importar", function(){
+          state = imported;
+          ensureCurrent();
+          save(); renderAll();
+          toast("Backup importado.");
+        });
+    };
+    reader.readAsText(file);
+  });
+
+  /* ---------- relógio ---------- */
+  function tick(){
+    if(!state.subjects.length) return;
+    var cur = ensureCurrent();
+    if(!cur) return;
+    var cap = cur.minutes*60;
+    if(state.timer.running && effectiveSec() >= cap){
+      completeBlock(true);
+      return;
+    }
+    var clock = document.getElementById("clock");
+    if(!clock) return;
+    var eff = Math.min(effectiveSec(), cap);
+    clock.textContent = fmtClock(eff);
+    var sub = document.getElementById("clock-sub");
+    if(sub) sub.textContent = "restam " + fmtClock(Math.max(0, cap - eff));
+    var ring = document.getElementById("ring-fg");
+    if(ring) ring.setAttribute("stroke-dashoffset", (CIRC*(1 - (cap ? eff/cap : 0))).toFixed(1));
+    var studied = roundStudiedSec(), planned = plannedSec();
+    var fill = document.getElementById("round-fill");
+    if(fill) fill.style.width = (planned ? Math.min(100, studied/planned*100) : 0).toFixed(1) + "%";
+    var st = document.getElementById("round-studied");
+    if(st) st.innerHTML = "<b>" + fmtHoras(studied) + "</b> estudadas";
+  }
+  setInterval(tick, 250);
+
+  ensureCurrent();
+  save();
+  renderAll();
+})();
+</script>
+</body>
+</html>
