@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Ciclo de Estudos" />
 <title>Ciclo de Estudos</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2316a34a'/%3E%3Cpath d='M71 30 A28 28 0 1 0 78 58' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round'/%3E%3Cpolygon points='84,14 88,40 62,34' fill='%23ffffff'/%3E%3C/svg%3E" />
+<link rel="icon" id="favicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2316a34a'/%3E%3Cpath d='M71 30 A28 28 0 1 0 78 58' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round'/%3E%3Cpolygon points='84,14 88,40 62,34' fill='%23ffffff'/%3E%3C/svg%3E" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 <link rel="manifest" href="assets/manifest.webmanifest" />
@@ -336,8 +336,7 @@
 <body>
 <div class="wrap">
   <header class="app-header">
-    <img class="app-icon" src="assets/icon-192.png" alt="Ícone do Ciclo de Estudos" width="68" height="68"
-      onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%2316a34a%22/%3E%3Cpath d=%22M71 30 A28 28 0 1 0 78 58%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2211%22 stroke-linecap=%22round%22/%3E%3Cpolygon points=%2284,14 88,40 62,34%22 fill=%22%23ffffff%22/%3E%3C/svg%3E';" />
+    <img class="app-icon" id="app-icon" src="assets/icon-192.png" alt="Ícone do Ciclo de Estudos" width="68" height="68" />
     <div class="header-text">
       <h1>Ciclo de Estudos</h1>
       <p>Seu ciclo, seu ritmo — um bloco de cada vez.</p>
@@ -378,10 +377,44 @@
   var KEY = "ciclo-de-estudos-v1";
   var PALETTE = ["#16a34a","#2563eb","#7c3aed","#ea580c","#0891b2","#db2777","#65a30d","#b45309","#4f46e5","#0d9488","#c026d3","#475569"];
   var THEMES = [
-    { id:"verde", nome:"Verde claro", cor:"#16a34a" },
-    { id:"azul",  nome:"Azul claro",  cor:"#2563eb" },
-    { id:"roxo",  nome:"Roxo claro",  cor:"#7c3aed" }
+    { id:"verde", nome:"Verde claro", cor:"#16a34a", gradA:"#1db954", gradB:"#0e7a3d" },
+    { id:"azul",  nome:"Azul claro",  cor:"#2563eb", gradA:"#3b82f6", gradB:"#1d4ed8" },
+    { id:"roxo",  nome:"Roxo claro",  cor:"#7c3aed", gradA:"#9333ea", gradB:"#6d28d9" }
   ];
+
+  /* Ícone de ciclo na cor do tema (favicon da aba + foto do cabeçalho).
+     O apple-touch-icon/manifest da tela inicial continuam fixos (limitação do iOS). */
+  function themeIconURI(t){
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" +
+      "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
+      "<stop offset='0' stop-color='" + t.gradA + "'/>" +
+      "<stop offset='1' stop-color='" + t.gradB + "'/>" +
+      "</linearGradient></defs>" +
+      "<rect width='100' height='100' rx='22' fill='url(#g)'/>" +
+      "<path d='M71 30 A28 28 0 1 0 78 58' fill='none' stroke='#ffffff' stroke-width='11' stroke-linecap='round'/>" +
+      "<polygon points='84,14 88,40 62,34' fill='#ffffff'/>" +
+      "</svg>";
+    return "data:image/svg+xml," + encodeURIComponent(svg);
+  }
+  function applyThemeIcon(t){
+    var uri = themeIconURI(t);
+    var fav = document.getElementById("favicon");
+    if(fav && fav.getAttribute("data-theme") !== t.id){
+      /* Recria o <link> para o navegador atualizar o ícone da aba na hora. */
+      var novo = document.createElement("link");
+      novo.id = "favicon";
+      novo.rel = "icon";
+      novo.type = "image/svg+xml";
+      novo.href = uri;
+      novo.setAttribute("data-theme", t.id);
+      fav.parentNode.replaceChild(novo, fav);
+    }
+    var img = document.getElementById("app-icon");
+    if(img && img.getAttribute("data-theme") !== t.id){
+      img.src = uri;
+      img.setAttribute("data-theme", t.id);
+    }
+  }
 
   function uid(){ return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
   function blankState(){
@@ -901,7 +934,12 @@
   function renderAll(){
     document.documentElement.setAttribute("data-theme", state.theme);
     var tc = document.querySelector('meta[name="theme-color"]');
-    if(tc){ for(var i=0;i<THEMES.length;i++) if(THEMES[i].id === state.theme) tc.setAttribute("content", THEMES[i].cor); }
+    for(var i=0;i<THEMES.length;i++){
+      if(THEMES[i].id === state.theme){
+        if(tc) tc.setAttribute("content", THEMES[i].cor);
+        applyThemeIcon(THEMES[i]);
+      }
+    }
     renderSummary();
     renderCiclo(); renderMontagem(); renderGraficos(); renderPersonalizar();
   }
